@@ -172,6 +172,7 @@ skill format: `https://raw.githubusercontent.com/demajh/prestige/main/skill.md`.
 | [Decision Records](docs/provenance.md) | Provenance committed with the write; read-time guard, repair queue, integrity debt |
 | [Candidates and Outcomes](docs/candidates.md) | Ranked candidates with metadata; outcome records and per-family false-accept reports |
 | [Outcomes Demo](docs/outcomes-demo.md) | Worked example: per-family false-accept rates and suggested thresholds from a synthetic workload |
+| [Second-Write Test](docs/second-write-test.md) | A runnable check for agent memory: correction, contradiction and owner override, with named sources and the state expected after the second write |
 | [Semantic Dedup](docs/semantic-dedup.md) | Neural embedding-based deduplication |
 | [Normalization](docs/normalization.md) | Text normalization options |
 | [Observability](docs/observability.md) | Metrics and tracing |
