@@ -130,7 +130,7 @@ Notes on three of them:
 - **non-ascii**: the note is 11 characters and 21 bytes (`é` is 2 bytes, `東`, `京` and `✓` 3 each, `🧭` 4), so the
   span is 23 bytes with its quotes: `22636166c3a920e69db1e4baac20e29c9320f09fa7ad22`. `é` is the single code point
   U+00E9. The encoder does not normalize, so `e` followed by U+0301 would be other bytes and another hash; an encoder
-  that escapes to `é` or to a surrogate pair for `🧭` produces a third.
+  that escapes to `\u00e9` or to a surrogate pair for `🧭` produces a third.
 
 The lines and their hex are printed by `--stage edges` and stored in the vectors file.
 
@@ -250,7 +250,7 @@ worked row against `shasum` and against Node's `JSON.stringify` over sorted keys
 
 The line's SHA-256 is the store's content key for those bytes when the store runs with its default
 `normalization_mode` of `kNone`; with a [normalization mode](normalization.md) set, the key is computed over the
-normalized bytes instead, and the stored value is still returned unchanged. With Python bindings built from this
+normalized bytes instead, and `get` returns the bytes of the first write that produced that key. With Python bindings built from this
 repository ([python-bindings.md](python-bindings.md)):
 
 ```bash

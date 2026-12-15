@@ -183,6 +183,7 @@ welcome.
 | [Canonical Row](docs/canonical-row.md) | Worked example: one record as canonical bytes, its SHA-256, per-field span digests, edge rows and wrong-encoder controls to test an encoder against |
 | [Semantic Dedup](docs/semantic-dedup.md) | Neural embedding-based deduplication |
 | [Normalization](docs/normalization.md) | Text normalization options |
+| [Normalization Fixture](docs/normalization-fixture.md) | Table of inputs with expected dedup keys and stored bytes, and a script that checks it row by row |
 | [Observability](docs/observability.md) | Metrics and tracing |
 
 ## License
