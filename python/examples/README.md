@@ -100,6 +100,21 @@ python python/examples/normalization_fixture.py
 python python/examples/normalization_fixture.py --table-only   # table self-consistency, no library needed
 ```
 
+### second_write_test.py
+
+A check for agent memory that starts after the first write (see [docs/second-write-test.md](../../docs/second-write-test.md)):
+- Three cases with named sources: a correction, a contradiction between two sources, an owner override
+- The state expected after the second write, as required and reported checks
+- Two baselines that fail (last-write-wins, append-only) and two ways of using prestige, one of which passes
+- `--adapter FILE:CLASS` runs the same checks against your own memory; `--json` prints the results as JSON
+
+Run (from the repository root; the harness and the baselines need only the standard library, the prestige-backed
+systems need the bindings built from this repository, `cd python && pip install .`, because the 0.2.0 wheel on PyPI has no
+decision records, and are skipped without them):
+```bash
+python python/examples/second_write_test.py
+```
+
 ## Creating Your Own Examples
 
 The Python bindings provide a simple, Pythonic interface:
