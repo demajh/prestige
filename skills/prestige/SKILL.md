@@ -44,11 +44,11 @@ no telemetry.
   middle step.
 - **Training or evaluation data.** `prestige.dataloaders` deduplicates Hugging Face / PyTorch datasets and measures
   train/test contamination before you fine-tune or benchmark.
-- **A semantic cache that lets you decide.** `store.candidates(value, k, filter={"family": ...})` returns the
+- **A semantic cache that lets you decide** (source build from `main`; not in the 0.2.0 wheel yet). `store.candidates(value, k, filter={"family": ...})` returns the
   nearest stored values with similarity, reranker score and metadata instead of certifying a hit; you apply your
   constraint checks, then `store.record_outcome(family, "accepted" | "rejected" | "no_candidate", candidate=...)`
   and read `store.family_report(family)` for the false-accept rate and an advisory threshold per task family.
-- **Provenance you can audit.** Pass a `prestige.Decision(decision_id, policy_revision, input_digests=...)` to
+- **Provenance you can audit** (source build from `main`; not in the 0.2.0 wheel yet). Pass a `prestige.Decision(decision_id, policy_revision, input_digests=...)` to
   `put` and the record commits in the same transaction as the value. `get_decision` tells you when a referenced
   body is missing, `sweep_decisions` repairs the queue, and `get_health()["decision_queue_size"]` is your integrity
   debt. Exact mode only.
@@ -69,7 +69,8 @@ python -c "import prestige; print(prestige.__version__, prestige.SEMANTIC_AVAILA
 `SEMANTIC_AVAILABLE` is `False` in the wheel: exact mode, normalization, TTL, LRU and the dataloaders are all there;
 semantic mode needs a build with ONNX Runtime (below).
 
-From source (any platform with a C++17 compiler; required for semantic mode):
+From source (any platform with a C++17 compiler; required for semantic mode, and until the next release for candidates,
+outcome records and decision records):
 
 ```bash
 # macOS: brew install rocksdb openssl@3      Ubuntu/Debian: sudo apt-get install librocksdb-dev libssl-dev cmake
@@ -101,7 +102,7 @@ get `str`. Missing keys raise `prestige.NotFoundError` unless you pass `default=
 opts = prestige.Options()
 opts.default_ttl_seconds = 24 * 3600          # entries expire after a day (per-put TTL also available)
 opts.max_store_bytes = 2 * 1024**3            # cap at 2 GB; least-recently-used values are evicted first
-opts.normalization_mode = prestige.NormalizationMode.kASCII   # "Hello  World" == "hello world"
+opts.normalization_mode = prestige.NormalizationMode.ASCII   # "Hello  World" == "hello world"
 with prestige.open("./cache", opts) as cache:
     cache.put("tool:web:https://example.com", page_bytes)
     cache.get_health()                        # size, entries, hit/evict counters, dedup ratio
@@ -111,7 +112,7 @@ with prestige.open("./cache", opts) as cache:
 
 ```python
 opts = prestige.Options()
-opts.dedup_mode = prestige.DedupMode.kSemantic
+opts.dedup_mode = prestige.DedupMode.SEMANTIC
 opts.semantic_model_path = "./models/model.onnx"   # bge-small-en-v1.5 or all-MiniLM-L6-v2, vocab.txt beside it
 opts.semantic_threshold = 0.9                      # cosine similarity above which two values are "the same"
 ```
