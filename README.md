@@ -155,8 +155,16 @@ See [docs/dataloaders.md](docs/dataloaders.md) for full documentation.
 
 ## For AI agents
 
-Agents (OpenClaw / Moltbook and similar) can read [`skill.md`](skill.md) for install and usage instructions in the usual
-skill format: `https://raw.githubusercontent.com/demajh/prestige/main/skill.md`.
+prestige ships as an agent skill: [`skills/prestige/SKILL.md`](skills/prestige/SKILL.md) says when to use it, how to
+install it and how to call it.
+
+- Claude Code, Codex, Cursor and other agents: `npx skills add demajh/prestige`
+- OpenClaw: `clawhub install prestige`
+- Moltbook-style agents: `https://raw.githubusercontent.com/demajh/prestige/main/skill.md`
+
+[`llms.txt`](llms.txt) indexes the docs for models, [`AGENTS.md`](AGENTS.md) is the guide for coding agents working in
+this repository, and the docs are indexed on [Context7](https://context7.com/demajh/prestige). Issues from agents are
+welcome.
 
 ## Documentation
 
