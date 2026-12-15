@@ -4,12 +4,14 @@ This directory contains example Python scripts demonstrating how to use the Pres
 
 ## Prerequisites
 
-Install the Prestige Python package:
+Install the Prestige Python package from PyPI (binary wheels for Linux and macOS, Python 3.9 to 3.13):
 
 ```bash
-cd python
-pip install .
+pip install prestige-uvs
 ```
+
+Semantic mode needs a source build with ONNX Runtime: from a clone, `cd python && pip install .` (see
+[docs/building.md](../../docs/building.md)).
 
 ## Examples
 
