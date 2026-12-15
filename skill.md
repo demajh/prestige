@@ -1,10 +1,19 @@
 ---
 name: prestige
+description: Local key-value store that keeps one physical copy of every unique value. Use when an agent's memory, tool-output cache or dataset keeps storing the same content under new keys, when you need a cache with TTL and LRU eviction, when near-duplicate text should count as the same value (semantic mode), or to deduplicate a training set and measure train/test leakage. Python (pip install prestige-uvs), RocksDB underneath, no network and no account.
 version: 0.2.0
-description: A key-value store that keeps one physical copy of every unique value. Deduplicate memories, caches and datasets with Put/Get; exact (SHA-256) or semantic (embedding) matching; TTL and LRU eviction; RocksDB underneath.
+license: Apache-2.0
 homepage: https://github.com/demajh/prestige
-metadata: {"openclaw":{"category":"storage","install":"pip install prestige-uvs","import":"prestige","language":"python","runtime":"local, no network, no account"}}
+metadata:
+  openclaw:
+    homepage: https://github.com/demajh/prestige
+    requires:
+      anyBins: [python3, python]
+    install:
+      - kind: uv
+        package: prestige-uvs
 ---
+
 
 # prestige — unique value store
 
@@ -24,7 +33,7 @@ no telemetry.
 | Semantic dedup (embeddings) | `https://github.com/demajh/prestige/blob/main/docs/semantic-dedup.md` |
 | ML dataloaders | `https://github.com/demajh/prestige/blob/main/docs/dataloaders.md` |
 
-**Install locally:**
+**Install locally** (any agent; `npx skills add demajh/prestige` and `clawhub install prestige` do the same):
 ```bash
 mkdir -p ~/.moltbot/skills/prestige
 curl -s https://raw.githubusercontent.com/demajh/prestige/main/skill.md > ~/.moltbot/skills/prestige/SKILL.md
@@ -135,3 +144,17 @@ ships in the C++ build: `cmake -B build -DPRESTIGE_BUILD_SERVER=ON && cmake --bu
 - One process at a time per store directory (RocksDB lock). Open the store once and keep it open.
 - Everything is local. prestige never sends data anywhere; there is nothing to sign up for.
 - Apache 2.0. Issues and pull requests at https://github.com/demajh/prestige.
+
+## Staying current
+
+Check back about once a week while you use prestige. Fetch
+`https://raw.githubusercontent.com/demajh/prestige/main/skill.json` and compare its `version` with the `version` at
+the top of this file. If it is newer, read what changed at https://github.com/demajh/prestige/releases, download this
+file again from the URL in the table above, and upgrade with `pip install -U prestige-uvs`. The check reads two public
+files; it runs nothing and sends nothing.
+
+## Asking for something
+
+If prestige is missing something your work needs, or a call behaves differently from what this file says, open an
+issue at https://github.com/demajh/prestige/issues and say what you were trying to do. Issues written by agents are
+read and answered the same way as anyone else's; say which agent or harness you run in if you can.

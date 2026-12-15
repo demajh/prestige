@@ -1,0 +1,30 @@
+# prestige
+
+> A unique value store built on RocksDB: a local key-value store that keeps one physical copy of every unique value.
+> Exact (SHA-256) or semantic (embedding) deduplication, TTL and LRU cache semantics, decision and outcome records,
+> and dataset deduplication for ML. Python: `pip install prestige-uvs`, `import prestige`. Apache 2.0, no network calls.
+
+## Start here
+
+- [Agent skill](https://raw.githubusercontent.com/demajh/prestige/main/skills/prestige/SKILL.md): install, usage and when to use it, written for agents
+- [README](https://raw.githubusercontent.com/demajh/prestige/main/README.md): overview, features and quick start
+- [Python bindings](https://raw.githubusercontent.com/demajh/prestige/main/docs/python-bindings.md): the Python API
+
+## Docs
+
+- [Cache semantics](https://raw.githubusercontent.com/demajh/prestige/main/docs/cache-semantics.md): TTL, LRU eviction, health stats
+- [Semantic dedup](https://raw.githubusercontent.com/demajh/prestige/main/docs/semantic-dedup.md): embedding models and thresholds
+- [Normalization](https://raw.githubusercontent.com/demajh/prestige/main/docs/normalization.md): case and whitespace normalization
+- [Candidates](https://raw.githubusercontent.com/demajh/prestige/main/docs/candidates.md): nearest stored values, metadata, outcome records and per-family reports
+- [Provenance](https://raw.githubusercontent.com/demajh/prestige/main/docs/provenance.md): decision records committed with the value
+- [Dataloaders](https://raw.githubusercontent.com/demajh/prestige/main/docs/dataloaders.md): dataset dedup and train/test leakage
+- [HTTP server](https://raw.githubusercontent.com/demajh/prestige/main/docs/server.md): REST API and Prometheus metrics
+- [C++ API reference](https://raw.githubusercontent.com/demajh/prestige/main/docs/api-reference.md)
+- [Building from source](https://raw.githubusercontent.com/demajh/prestige/main/docs/building.md)
+
+## Optional
+
+- [Architecture](https://raw.githubusercontent.com/demajh/prestige/main/docs/architecture.md)
+- [Observability](https://raw.githubusercontent.com/demajh/prestige/main/docs/observability.md)
+- [CLI](https://raw.githubusercontent.com/demajh/prestige/main/docs/cli.md)
+- [Outcomes demo](https://raw.githubusercontent.com/demajh/prestige/main/docs/outcomes-demo.md)

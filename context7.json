@@ -1,0 +1,7 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "prestige",
+  "description": "Unique value store on RocksDB: a local key-value store that keeps one copy of every unique value, with exact or semantic deduplication, TTL/LRU cache semantics, decision records and ML dataset deduplication. Python package prestige-uvs.",
+  "folders": ["docs", "skills", "python/examples", "examples"],
+  "excludeFolders": ["build", "build-python", "build-semantic", "benchmarks", "debian", "Formula", "wheelhouse", "dist-wheels"]
+}
