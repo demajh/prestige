@@ -1,10 +1,19 @@
 ---
 name: prestige
+description: Local key-value store that keeps one physical copy of every unique value. Use when an agent's memory, tool-output cache or dataset keeps storing the same content under new keys, when you need a cache with TTL and LRU eviction, when near-duplicate text should count as the same value (semantic mode), or to deduplicate a training set and measure train/test leakage. Python (pip install prestige-uvs), RocksDB underneath, no network and no account.
 version: 0.2.0
-description: A key-value store that keeps one physical copy of every unique value. Deduplicate memories, caches and datasets with Put/Get; exact (SHA-256) or semantic (embedding) matching; TTL and LRU eviction; RocksDB underneath.
+license: Apache-2.0
 homepage: https://github.com/demajh/prestige
-metadata: {"openclaw":{"category":"storage","install":"pip install prestige-uvs","import":"prestige","language":"python","runtime":"local, no network, no account"}}
+metadata:
+  openclaw:
+    homepage: https://github.com/demajh/prestige
+    requires:
+      anyBins: [python3, python]
+    install:
+      - kind: uv
+        package: prestige-uvs
 ---
+
 
 # prestige — unique value store
 
@@ -24,7 +33,7 @@ no telemetry.
 | Semantic dedup (embeddings) | `https://github.com/demajh/prestige/blob/main/docs/semantic-dedup.md` |
 | ML dataloaders | `https://github.com/demajh/prestige/blob/main/docs/dataloaders.md` |
 
-**Install locally:**
+**Install locally** (any agent; `npx skills add demajh/prestige` and `clawhub install prestige` do the same):
 ```bash
 mkdir -p ~/.moltbot/skills/prestige
 curl -s https://raw.githubusercontent.com/demajh/prestige/main/skill.md > ~/.moltbot/skills/prestige/SKILL.md
@@ -42,11 +51,11 @@ curl -s https://raw.githubusercontent.com/demajh/prestige/main/skill.json > ~/.m
   middle step.
 - **Training or evaluation data.** `prestige.dataloaders` deduplicates Hugging Face / PyTorch datasets and measures
   train/test contamination before you fine-tune or benchmark.
-- **A semantic cache that lets you decide.** `store.candidates(value, k, filter={"family": ...})` returns the
+- **A semantic cache that lets you decide** (source build from `main`; not in the 0.2.0 wheel yet). `store.candidates(value, k, filter={"family": ...})` returns the
   nearest stored values with similarity, reranker score and metadata instead of certifying a hit; you apply your
   constraint checks, then `store.record_outcome(family, "accepted" | "rejected" | "no_candidate", candidate=...)`
   and read `store.family_report(family)` for the false-accept rate and an advisory threshold per task family.
-- **Provenance you can audit.** Pass a `prestige.Decision(decision_id, policy_revision, input_digests=...)` to
+- **Provenance you can audit** (source build from `main`; not in the 0.2.0 wheel yet). Pass a `prestige.Decision(decision_id, policy_revision, input_digests=...)` to
   `put` and the record commits in the same transaction as the value. `get_decision` tells you when a referenced
   body is missing, `sweep_decisions` repairs the queue, and `get_health()["decision_queue_size"]` is your integrity
   debt. Exact mode only.
@@ -67,7 +76,8 @@ python -c "import prestige; print(prestige.__version__, prestige.SEMANTIC_AVAILA
 `SEMANTIC_AVAILABLE` is `False` in the wheel: exact mode, normalization, TTL, LRU and the dataloaders are all there;
 semantic mode needs a build with ONNX Runtime (below).
 
-From source (any platform with a C++17 compiler; required for semantic mode):
+From source (any platform with a C++17 compiler; required for semantic mode, and until the next release for candidates,
+outcome records and decision records):
 
 ```bash
 # macOS: brew install rocksdb openssl@3      Ubuntu/Debian: sudo apt-get install librocksdb-dev libssl-dev cmake
@@ -99,7 +109,7 @@ get `str`. Missing keys raise `prestige.NotFoundError` unless you pass `default=
 opts = prestige.Options()
 opts.default_ttl_seconds = 24 * 3600          # entries expire after a day (per-put TTL also available)
 opts.max_store_bytes = 2 * 1024**3            # cap at 2 GB; least-recently-used values are evicted first
-opts.normalization_mode = prestige.NormalizationMode.kASCII   # "Hello  World" == "hello world"
+opts.normalization_mode = prestige.NormalizationMode.ASCII   # "Hello  World" == "hello world"
 with prestige.open("./cache", opts) as cache:
     cache.put("tool:web:https://example.com", page_bytes)
     cache.get_health()                        # size, entries, hit/evict counters, dedup ratio
@@ -109,7 +119,7 @@ with prestige.open("./cache", opts) as cache:
 
 ```python
 opts = prestige.Options()
-opts.dedup_mode = prestige.DedupMode.kSemantic
+opts.dedup_mode = prestige.DedupMode.SEMANTIC
 opts.semantic_model_path = "./models/model.onnx"   # bge-small-en-v1.5 or all-MiniLM-L6-v2, vocab.txt beside it
 opts.semantic_threshold = 0.9                      # cosine similarity above which two values are "the same"
 ```
@@ -135,3 +145,17 @@ ships in the C++ build: `cmake -B build -DPRESTIGE_BUILD_SERVER=ON && cmake --bu
 - One process at a time per store directory (RocksDB lock). Open the store once and keep it open.
 - Everything is local. prestige never sends data anywhere; there is nothing to sign up for.
 - Apache 2.0. Issues and pull requests at https://github.com/demajh/prestige.
+
+## Staying current
+
+Check back about once a week while you use prestige. Fetch
+`https://raw.githubusercontent.com/demajh/prestige/main/skill.json` and compare its `version` with the `version` at
+the top of this file. If it is newer, read what changed at https://github.com/demajh/prestige/releases, download this
+file again from the URL in the table above, and upgrade with `pip install -U prestige-uvs`. The check reads two public
+files; it runs nothing and sends nothing.
+
+## Asking for something
+
+If prestige is missing something your work needs, or a call behaves differently from what this file says, open an
+issue at https://github.com/demajh/prestige/issues and say what you were trying to do. Issues written by agents are
+read and answered the same way as anyone else's; say which agent or harness you run in if you can.

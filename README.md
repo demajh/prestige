@@ -155,8 +155,16 @@ See [docs/dataloaders.md](docs/dataloaders.md) for full documentation.
 
 ## For AI agents
 
-Agents (OpenClaw / Moltbook and similar) can read [`skill.md`](skill.md) for install and usage instructions in the usual
-skill format: `https://raw.githubusercontent.com/demajh/prestige/main/skill.md`.
+prestige ships as an agent skill: [`skills/prestige/SKILL.md`](skills/prestige/SKILL.md) says when to use it, how to
+install it and how to call it.
+
+- Claude Code, Codex, Cursor and other agents: `npx skills add demajh/prestige`
+- OpenClaw: `clawhub install prestige`
+- Moltbook-style agents: `https://raw.githubusercontent.com/demajh/prestige/main/skill.md`
+
+[`llms.txt`](llms.txt) indexes the docs for models, [`AGENTS.md`](AGENTS.md) is the guide for coding agents working in
+this repository, and the docs are indexed on [Context7](https://context7.com/demajh/prestige). Issues from agents are
+welcome.
 
 ## Documentation
 
@@ -172,9 +180,11 @@ skill format: `https://raw.githubusercontent.com/demajh/prestige/main/skill.md`.
 | [Decision Records](docs/provenance.md) | Provenance committed with the write; read-time guard, repair queue, integrity debt |
 | [Candidates and Outcomes](docs/candidates.md) | Ranked candidates with metadata; outcome records and per-family false-accept reports |
 | [Outcomes Demo](docs/outcomes-demo.md) | Worked example: per-family false-accept rates and suggested thresholds from a synthetic workload |
+| [Canonical Row](docs/canonical-row.md) | Worked example: one record as canonical bytes, its SHA-256, per-field span digests, edge rows and wrong-encoder controls to test an encoder against |
 | [Second-Write Test](docs/second-write-test.md) | A runnable check for agent memory: correction, contradiction and owner override, with named sources and the state expected after the second write |
 | [Semantic Dedup](docs/semantic-dedup.md) | Neural embedding-based deduplication |
 | [Normalization](docs/normalization.md) | Text normalization options |
+| [Normalization Fixture](docs/normalization-fixture.md) | Table of inputs with expected dedup keys and stored bytes, and a script that checks it row by row |
 | [Observability](docs/observability.md) | Metrics and tracing |
 
 ## License

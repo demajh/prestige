@@ -4,12 +4,14 @@ This directory contains example Python scripts demonstrating how to use the Pres
 
 ## Prerequisites
 
-Install the Prestige Python package:
+Install the Prestige Python package from PyPI (binary wheels for Linux and macOS, Python 3.9 to 3.13):
 
 ```bash
-cd python
-pip install .
+pip install prestige-uvs
 ```
+
+Semantic mode needs a source build with ONNX Runtime: from a clone, `cd python && pip install .` (see
+[docs/building.md](../../docs/building.md)).
 
 ## Examples
 
@@ -62,6 +64,42 @@ model, otherwise the store runs in exact mode and says so):
 python python/examples/outcomes_demo.py --model models/bge-small-en-v1.5_onnx/model.onnx
 ```
 
+### canonical_row.py
+
+A worked example for hashing a record's canonical bytes (see [docs/canonical-row.md](../../docs/canonical-row.md)).
+Needs only the standard library; the prestige package is used by `--store` alone.
+- Encodes one row as a canonical line and prints its hex, byte count and SHA-256
+- Prints each field's value, byte span in the line and the SHA-256 of that span
+- Edge rows (null, negative integer, integer above 2^53, empty string, non-ASCII text) and a near-miss row
+- Control rows: the same row through wrong-but-plausible encoders, with their hashes
+- Two decoders (exact integers, doubles) and a chain of heads
+- `--check` recomputes everything against `examples/canonical_row_vectors.json`; `--compare <hex>` diagnoses a line
+  from your own encoder
+
+Run (from the repository root):
+```bash
+python python/examples/canonical_row.py
+python python/examples/canonical_row.py --check
+```
+
+### normalization_fixture.py
+
+Runs `examples/normalization_fixture.tsv` against the library and prints pass/fail per row
+(see [docs/normalization-fixture.md](../../docs/normalization-fixture.md)):
+- Dedup key of each input under each `NormalizationMode`, checked against SHA-256 of the expected key input
+- Which rows share a key, including the precomposed and combining e-acute that do not
+- The bytes `get()` returns after the rows are written in table order
+- The raw byte span of every code point, each checked on its own
+
+Needs the bindings built from this repository (`cd python && pip install .`): the 0.2.0 wheel on PyPI has no
+`Store.digest`. `--table-only` needs no library.
+
+Run (from the repository root):
+```bash
+python python/examples/normalization_fixture.py
+python python/examples/normalization_fixture.py --table-only   # table self-consistency, no library needed
+```
+
 ### second_write_test.py
 
 A check for agent memory that starts after the first write (see [docs/second-write-test.md](../../docs/second-write-test.md)):
@@ -71,7 +109,8 @@ A check for agent memory that starts after the first write (see [docs/second-wri
 - `--adapter FILE:CLASS` runs the same checks against your own memory; `--json` prints the results as JSON
 
 Run (from the repository root; the harness and the baselines need only the standard library, the prestige-backed
-systems are skipped when the package is not installed):
+systems need the bindings built from this repository, `cd python && pip install .`, because the 0.2.0 wheel on PyPI has no
+decision records, and are skipped without them):
 ```bash
 python python/examples/second_write_test.py
 ```

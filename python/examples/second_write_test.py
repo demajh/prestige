@@ -575,12 +575,16 @@ def main():
         subjects = list(SYSTEMS.items())
 
     have_prestige = importlib.util.find_spec("prestige") is not None
+    if have_prestige:  # the 0.2.0 wheel on PyPI predates decision records: treat it like a missing package
+        import prestige
+
+        have_prestige = hasattr(prestige, "Decision") and hasattr(prestige.Store, "list_decisions")
     documents, summary, skipped, exit_code = [], [], [], 0
     for name, factory in subjects:
         if name in NEEDS_PRESTIGE and not have_prestige:
             if args.system:
                 sys.exit(
-                    "%s needs the prestige package (docs/python-bindings.md has the install steps)"
+                    "%s needs prestige with decision records, built from this repository (cd python && pip install .)"
                     % name
                 )
             skipped.append(name)
@@ -614,7 +618,7 @@ def main():
         )
         print("  %-20s %s%s" % (name, " ".join(sorted(failed)) if failed else "none", note))
     for name in skipped:
-        print("  %-20s skipped: the prestige package is not installed" % name)
+        print("  %-20s skipped: needs prestige with decision records (cd python && pip install .)" % name)
     if not (args.system or args.adapter):
         ran = "" if not skipped else " (%d of %d systems ran)" % (len(summary), len(subjects))
         print("\nself-check of the test: %s%s" % ("ok" if exit_code == 0 else "FAILED", ran))
