@@ -219,6 +219,11 @@ def main():
     if not args.table_only:
         import prestige
 
+        if not hasattr(prestige.Store, "digest"):
+            sys.exit(
+                f"prestige {getattr(prestige, '__version__', '?')} has no Store.digest: the 0.2.0 wheel on PyPI predates it. "
+                "Build the bindings from this repository (cd python && pip install .), or run with --table-only."
+            )
         print(f"library: prestige {getattr(prestige, '__version__', '(no version attribute)')}")
     print()
 

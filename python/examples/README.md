@@ -4,12 +4,14 @@ This directory contains example Python scripts demonstrating how to use the Pres
 
 ## Prerequisites
 
-Install the Prestige Python package:
+Install the Prestige Python package from PyPI (binary wheels for Linux and macOS, Python 3.9 to 3.13):
 
 ```bash
-cd python
-pip install .
+pip install prestige-uvs
 ```
+
+Semantic mode needs a source build with ONNX Runtime: from a clone, `cd python && pip install .` (see
+[docs/building.md](../../docs/building.md)).
 
 ## Examples
 
@@ -70,6 +72,9 @@ Runs `examples/normalization_fixture.tsv` against the library and prints pass/fa
 - Which rows share a key, including the precomposed and combining e-acute that do not
 - The bytes `get()` returns after the rows are written in table order
 - The raw byte span of every code point, each checked on its own
+
+Needs the bindings built from this repository (`cd python && pip install .`): the 0.2.0 wheel on PyPI has no
+`Store.digest`. `--table-only` needs no library.
 
 Run (from the repository root):
 ```bash
