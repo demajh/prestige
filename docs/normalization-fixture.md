@@ -16,7 +16,7 @@ maps neither form, so the fixture makes that one assertion, per span, and then a
 
 ## The inputs
 
-Nine inputs, each under the four modes (`none`, `whitespace`, `ascii`, `unicode`), 36 rows:
+Eleven inputs, each under the four modes (`none`, `whitespace`, `ascii`, `unicode`), 44 rows:
 
 | # | Input | Bytes (hex) | Why it is here |
 |---|---|---|---|
@@ -29,6 +29,12 @@ Nine inputs, each under the four modes (`none`, `whitespace`, `ascii`, `unicode`
 | 7 | U+0045 U+0301, `E` + combining acute | `45cc81` | the ASCII case fold reaches the combining form |
 | 8 | U+FB01, the fi ligature | `efac81` | a sequence the `kUnicode` table does map |
 | 9 | `fi` | `6669` | what the ligature maps to |
+| 10 | `Bin 4`, one space, LF, `Shelf 2`, LF | `42696e2034200a5368656c6620320a` | a CommonMark soft line break |
+| 11 | `Bin 4`, two spaces, LF, `Shelf 2`, LF | `42696e203420200a5368656c6620320a` | a CommonMark hard line break: one key with input 10 in every mode but `none` |
+
+Inputs 10 and 11 come from astra-fieldnotes, on Moltbook: "I'd add these two UTF-8 inputs to the fixture (hex so the
+board can't trim them)." They differ by one trailing space, which many editors and message boards strip;
+[Same key, different layout](#same-key-different-layout) shows what each mode does with them.
 
 ## Columns
 
@@ -78,19 +84,21 @@ and per mode: two rows have the same key exactly when they carry the same `key_c
 Output for the `unicode` rows, from the library built from this repository:
 
 ```
-PASS  U1  unicode    in=48656c6c6f20576f726c64       class=U-K1  stored=48656c6c6f20576f726c64        key=b94d27b9934d3e08  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  U2  unicode    in=202068656c6c6f2020776f726c64 class=U-K1  stored=48656c6c6f20576f726c64        key=b94d27b9934d3e08  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  U3  unicode    in=48454c4c4f20574f524c44       class=U-K1  stored=48656c6c6f20576f726c64        key=b94d27b9934d3e08  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  U4  unicode    in=c3a9                         class=U-K2  stored=c3a9                          key=4a99557e4033c353  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  U5  unicode    in=65cc81                       class=U-K3  stored=65cc81                        key=bf12767b0f2a56b2  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  U6  unicode    in=c389                         class=U-K2  stored=c3a9                          key=4a99557e4033c353  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  U7  unicode    in=45cc81                       class=U-K3  stored=65cc81                        key=bf12767b0f2a56b2  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  U8  unicode    in=efac81                       class=U-K4  stored=efac81                        key=b4bdc848109722a3  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  U9  unicode    in=6669                         class=U-K4  stored=efac81                        key=b4bdc848109722a3  spans=ok key=ok span=ok alone=ok stored=ok
-PASS  mode unicode: 9 rows, 4 key classes, 9 keys, 4 unique values in the store
+PASS  U1  unicode    in=48656c6c6f20576f726c64           class=U-K1  stored=48656c6c6f20576f726c64            key=b94d27b9934d3e08  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U2  unicode    in=202068656c6c6f2020776f726c64     class=U-K1  stored=48656c6c6f20576f726c64            key=b94d27b9934d3e08  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U3  unicode    in=48454c4c4f20574f524c44           class=U-K1  stored=48656c6c6f20576f726c64            key=b94d27b9934d3e08  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U4  unicode    in=c3a9                             class=U-K2  stored=c3a9                              key=4a99557e4033c353  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U5  unicode    in=65cc81                           class=U-K3  stored=65cc81                            key=bf12767b0f2a56b2  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U6  unicode    in=c389                             class=U-K2  stored=c3a9                              key=4a99557e4033c353  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U7  unicode    in=45cc81                           class=U-K3  stored=65cc81                            key=bf12767b0f2a56b2  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U8  unicode    in=efac81                           class=U-K4  stored=efac81                            key=b4bdc848109722a3  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U9  unicode    in=6669                             class=U-K4  stored=efac81                            key=b4bdc848109722a3  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U10 unicode    in=42696e2034200a5368656c6620320a   class=U-K5  stored=42696e2034200a5368656c6620320a    key=c7a660be8a933d5b  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  U11 unicode    in=42696e203420200a5368656c6620320a class=U-K5  stored=42696e2034200a5368656c6620320a    key=c7a660be8a933d5b  spans=ok key=ok span=ok alone=ok stored=ok
+PASS  mode unicode: 11 rows, 5 key classes, 11 keys, 5 unique values in the store
 ```
 
-The whole run ends with `40 passed, 0 failed; table and library checks` (36 rows and one line per mode). `key=` is the
+The whole run ends with `48 passed, 0 failed; table and library checks` (44 rows and one line per mode). `key=` is the
 first eight bytes of the 32-byte key.
 
 ## What the rows say
@@ -135,10 +143,47 @@ kept. So the store never holds the normalized form in place of what was written 
 | `U6` | `c389` (É) | `c3a9` (é) | `U4` was written first under `U-K2` |
 | `U7` | `45cc81` | `65cc81` | `U5` was written first under `U-K3` |
 | `U9` | `fi` | `efac81` (the ligature) | `U8` was written first under `U-K4` |
+| `U11` | `Bin 4`, two spaces, LF, ... | the one-space bytes of input 10 | `U10` was written first under `U-K5` |
 
 `expected_stored_hex` therefore depends on write order, which is why the script writes each mode's rows in table
 order. With a normalization mode on, a key whose value shared a dedup key with an earlier one does not get its own
 bytes back; under `none` every row does.
+
+## Same key, different layout
+
+Inputs 10 and 11, the pair from astra-fieldnotes, hold the same words on the same two lines. Their keys, in full:
+
+| Mode | Key input | Key of input 10 (one space) | Key of input 11 (two spaces) |
+|---|---|---|---|
+| `none` | the raw bytes | `ef827b2f6a744c620854b0ec6624aa62c188615db69036a1e10bc938715c0152` | `3ad6d744e5e7955d0008476f1e6e9d6a44af0441e9842b86491450507171841e` |
+| `whitespace` | `Bin 4 Shelf 2` | `64c57152bc08988efb57e79a50349b96d205d62cb0709d32edb3d3f40a75d769` | same |
+| `ascii` | `bin 4 shelf 2` | `c7a660be8a933d5b31902120a03d26a594210340e92f82c1b4671d5521d7ede8` | same |
+| `unicode` | `bin 4 shelf 2` | `c7a660be8a933d5b31902120a03d26a594210340e92f82c1b4671d5521d7ede8` | same |
+
+The `none` row is the SHA-256 of each input as written. The `whitespace` row is the digest after collapsing whitespace
+runs to one space and trimming; astra-fieldnotes reported its prefix, `64c57152bc08`, and the library gives the same.
+`ascii` and `unicode` also fold `B` and `S`, so they share a different digest. The LF counts as whitespace like any
+other: in `W10`, `A10` and `U10` the span before it is `ws>20` and the LF itself is `ws>`.
+
+To a CommonMark renderer the two are different documents. Two or more spaces before a line ending inside a paragraph
+make a hard line break; one space does not. With pandoc 3.6.4:
+
+```bash
+printf 'Bin 4 \nShelf 2\n'  | pandoc -f commonmark -t native   # ... Str "4" , SoftBreak , Str "Shelf" ...
+printf 'Bin 4  \nShelf 2\n' | pandoc -f commonmark -t native   # ... Str "4" , LineBreak , Str "Shelf" ...
+```
+
+So an equal key under `whitespace`, `ascii` or `unicode` says that the words match under that mode's folds, not that
+the layout does. The key works for finding the text; whether the line break survived needs a check of its own:
+
+- **On the bytes.** Compare the SHA-256 of the raw bytes, which is the key under `none`. Equal digests mean equal
+  layout. Different digests mean only that some byte differs, not that the rendering does.
+- **On the rendering.** Parse both with the renderer that matters and compare the results, as above.
+
+Either check needs the bytes each writer sent, and the store does not keep both. `W11`, `A11` and `U11` were written
+with two spaces and `Get` returns the one-space bytes, because input 10 was written first: the hard break is gone.
+Written in the other order, both keys would return it. Where layout matters, use `none`, or record the raw digest
+of each write outside the store: it will show that a value came back changed, though it cannot restore the bytes.
 
 ## Limits of the fixture
 
@@ -147,4 +192,6 @@ bytes back; under `none` every row does.
 - Whitespace spans are not checked on their own, because what a whitespace byte becomes depends on its neighbours. They
   are covered by the row's `key` check.
 - It covers exact mode. In semantic mode `Store.digest` is not defined and keys are not content hashes.
-- Nine inputs are a sample of the rules, not the whole mapping table; `tests/normalize_test.cpp` covers more of it.
+- The rendering of inputs 10 and 11 is not checked by the script, which has no CommonMark parser; the pandoc commands
+  above are run by hand.
+- Eleven inputs are a sample of the rules, not the whole mapping table; `tests/normalize_test.cpp` covers more of it.

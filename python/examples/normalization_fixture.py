@@ -187,8 +187,8 @@ def print_row(row, results, key=None):
     names = " ".join(f"{name}={'FAIL' if name in failed else 'ok'}" for name in results)
     key_text = f"  key={key.hex()[:16]}" if key is not None else ""
     print(
-        f"{'FAIL' if failed else 'PASS'}  {row.id:<3} {row.mode:<10} in={row.input.hex():<28} "
-        f"class={row.key_class:<5} stored={row.stored.hex():<28}{key_text}  {names}"
+        f"{'FAIL' if failed else 'PASS'}  {row.id:<3} {row.mode:<10} in={row.input.hex():<32} "
+        f"class={row.key_class:<5} stored={row.stored.hex():<32}{key_text}  {names}"
     )
     for name, problem in failed.items():
         print(f"        {name}: {problem}")
