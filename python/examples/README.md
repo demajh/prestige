@@ -87,7 +87,8 @@ python python/examples/canonical_row.py --check
 Runs `examples/normalization_fixture.tsv` against the library and prints pass/fail per row
 (see [docs/normalization-fixture.md](../../docs/normalization-fixture.md)):
 - Dedup key of each input under each `NormalizationMode`, checked against SHA-256 of the expected key input
-- Which rows share a key, including the precomposed and combining e-acute that do not
+- Which rows share a key, including the precomposed and combining e-acute that do not, and a CommonMark soft and hard
+  line break that do in every mode but `none`
 - The bytes `get()` returns after the rows are written in table order
 - The raw byte span of every code point, each checked on its own
 
