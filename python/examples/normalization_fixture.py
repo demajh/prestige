@@ -18,6 +18,14 @@ For every row the script checks, in this order:
 Then, per mode: two rows have the same key exactly when they carry the same key_class, and the store's unique-value
 count equals the number of key classes.
 
+Last, the first-value-retention pair (rows W10 and W11, which differ by one space before a line feed), in both write
+orders, each in fresh stores:
+
+  order   written into one whitespace store under separate ids, A and B share one key and one stored value, and Get
+          returns the first writer's bytes for both ids;
+  safe    with the originals in a "none" store under separate ids and the whitespace store used for grouping only,
+          the grouping still holds and Get on the originals returns each id's own bytes.
+
     python python/examples/normalization_fixture.py                # needs the prestige package (pip install ./python)
     python python/examples/normalization_fixture.py --table-only   # the "spans" check alone, no library needed
 
@@ -44,6 +52,8 @@ COLUMNS = [
 ]
 MODES = ["none", "whitespace", "ascii", "unicode"]
 ACTIONS = {"kept", "folded", "mapped", "ws"}
+RETENTION_PAIR = ("W10", "W11")  # A, B: one and two spaces before the first LF
+HARD_BREAK = b"  \n"  # two spaces and a line feed: a hard line break in Markdown
 
 
 class Span:
@@ -182,13 +192,85 @@ def check_row_against_library(prestige, root, shared, row):
     return results, key
 
 
+def check_order(prestige, root, originals, order):
+    """Both values in one fresh whitespace store: one key, and the first writer's bytes for both ids."""
+    problems = []
+    first = originals[order[0]]
+    with open_store(prestige, root, f"order-{''.join(order)}", "whitespace") as store:
+        for name in order:
+            store.put(name, originals[name])
+        if store.digest(originals["A"]) != store.digest(originals["B"]):
+            problems.append("A and B have different keys, expected one")
+        if store.count_unique_values() != 1:
+            problems.append(f"store holds {store.count_unique_values()} unique values, expected 1")
+        got = {name: store.get(name) for name in "AB"}
+    for name in "AB":
+        if got[name] != first:
+            problems.append(f"Get({name}) returned {got[name].hex()}, expected {first.hex()}")
+    return got, problems
+
+
+def check_safe(prestige, root, originals, order):
+    """Originals in a "none" store, grouping in a whitespace store: grouped, and each id returns its own bytes."""
+    problems = []
+    tag = "".join(order)
+    with open_store(prestige, root, f"safe-originals-{tag}", "none") as kept:
+        with open_store(prestige, root, f"safe-groups-{tag}", "whitespace") as groups:
+            for name in order:
+                kept.put(name, originals[name])
+                groups.put(name, originals[name])
+            if groups.count_unique_values() != 1:
+                problems.append(f"{groups.count_unique_values()} groups, expected 1")
+        got = {name: kept.get(name) for name in "AB"}
+    for name in "AB":
+        if got[name] != originals[name]:
+            problems.append(
+                f"Get({name}) returned {got[name].hex()}, expected {originals[name].hex()}"
+            )
+    if HARD_BREAK not in got["B"]:
+        problems.append("Get(B) has no two-space line break")
+    return got, problems
+
+
+def check_retention(prestige, root, rows):
+    """Runs the pair in both write orders; returns (passed, failed)."""
+    by_id = {row.id: row for row in rows}
+    if any(row_id not in by_id for row_id in RETENTION_PAIR):
+        print(f"SKIP  retention pair: rows {' and '.join(RETENTION_PAIR)} are not in this fixture")
+        return 0, 0
+    originals = dict(zip("AB", (by_id[row_id].input for row_id in RETENTION_PAIR)))
+    for name, row_id in zip("AB", RETENTION_PAIR):
+        print(f"{name} = {row_id}  {originals[name].hex()}")
+    passed = failed = 0
+    for label, check in (("order", check_order), ("safe", check_safe)):
+        for order in ("AB", "BA"):
+            got, problems = check(prestige, root, originals, order)
+            names = {value: name for name, value in originals.items()}
+            returned = " ".join(
+                f"Get({name})={names.get(got[name], got[name].hex())}" for name in "AB"
+            )
+            hard_break = "yes" if HARD_BREAK in got["B"] else "no"
+            print(
+                f"{'FAIL' if problems else 'PASS'}  {label:<5} write {order[0]},{order[1]}: "
+                f"{returned}  two-space break in Get(B): {hard_break}"
+            )
+            for problem in problems:
+                print(f"        {problem}")
+            if problems:
+                failed += 1
+            else:
+                passed += 1
+    print()
+    return passed, failed
+
+
 def print_row(row, results, key=None):
     failed = {name: problem for name, problem in results.items() if problem}
     names = " ".join(f"{name}={'FAIL' if name in failed else 'ok'}" for name in results)
     key_text = f"  key={key.hex()[:16]}" if key is not None else ""
     print(
-        f"{'FAIL' if failed else 'PASS'}  {row.id:<3} {row.mode:<10} in={row.input.hex():<28} "
-        f"class={row.key_class:<5} stored={row.stored.hex():<28}{key_text}  {names}"
+        f"{'FAIL' if failed else 'PASS'}  {row.id:<3} {row.mode:<10} in={row.input.hex():<32} "
+        f"class={row.key_class:<5} stored={row.stored.hex():<32}{key_text}  {names}"
     )
     for name, problem in failed.items():
         print(f"        {name}: {problem}")
@@ -284,6 +366,11 @@ def main():
             finally:
                 if shared is not None:
                     shared.close()
+
+        if prestige is not None:
+            order_passed, order_failed = check_retention(prestige, root, rows)
+            passed += order_passed
+            failed += order_failed
     finally:
         shutil.rmtree(root, ignore_errors=True)
 

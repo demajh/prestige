@@ -90,6 +90,8 @@ Runs `examples/normalization_fixture.tsv` against the library and prints pass/fa
 - Which rows share a key, including the precomposed and combining e-acute that do not
 - The bytes `get()` returns after the rows are written in table order
 - The raw byte span of every code point, each checked on its own
+- Two values that differ by one space before a line feed, written in both orders: whose bytes `get()` returns from a
+  whitespace-mode store, and how to keep both originals
 
 Needs the bindings built from this repository (`cd python && pip install .`): the 0.2.0 wheel on PyPI has no
 `Store.digest`. `--table-only` needs no library.
