@@ -156,5 +156,9 @@ uses. If the bytes that disagree are not in the set, send them the same way with
 - The normalized form is never stored. A value is stored as written by the first `Put` that produced its dedup key
 - A later `Put` whose value has the same dedup key references that stored value; `Get` on its key returns the first
   writer's bytes, not the bytes that `Put` was given. With `kNone` the two are always identical
+- In every mode but `kNone`, a whitespace run that contains a line feed becomes one space in the key (nothing at the
+  edges of the value). Two values that differ only in a line feed against a space, or in the two trailing spaces that
+  make a Markdown line break, share a key. To get each one back, keep the originals in a `kNone` store:
+  [normalization-fixture.md](normalization-fixture.md#first-value-retention-the-pair-in-both-orders)
 - User keys are **not** normalized (they remain opaque byte sequences)
 - Values larger than `normalization_max_bytes` skip normalization entirely
