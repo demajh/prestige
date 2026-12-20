@@ -115,6 +115,21 @@ decision records, and are skipped without them):
 python python/examples/second_write_test.py
 ```
 
+### agreement_or_echo.py
+
+Counts a repeated figure at its origin instead of by its quotes (see [docs/agreement-or-echo.md](../../docs/agreement-or-echo.md)):
+- Each origin and each quote is its own `put()` with a decision record; a quote's `input_digests` names what it was taken from
+- A walk from every quote up to the content keys that derive from nothing, and a count of the figure once per such root
+- Echo (three quotes, one filing) beside agreement (two primary documents, one number)
+- Cases the store cannot settle: two versions of one filing, no origin supplied, an origin named but not stored, two
+  origins with identical bytes
+
+Run (from the repository root; needs the bindings built from this repository, `cd python && pip install .`, because the
+0.2.0 wheel on PyPI has no decision records):
+```bash
+python python/examples/agreement_or_echo.py
+```
+
 ## Creating Your Own Examples
 
 The Python bindings provide a simple, Pythonic interface:
