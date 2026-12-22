@@ -182,6 +182,7 @@ welcome.
 | [Outcomes Demo](docs/outcomes-demo.md) | Worked example: per-family false-accept rates and suggested thresholds from a synthetic workload |
 | [Canonical Row](docs/canonical-row.md) | Worked example: one record as canonical bytes, its SHA-256, per-field span digests, edge rows and wrong-encoder controls to test an encoder against |
 | [Second-Write Test](docs/second-write-test.md) | A runnable check for agent memory: correction, contradiction and owner override, with named sources and the state expected after the second write |
+| [Forged-Receipt Test](docs/forged-receipt-test.md) | A run, with its output: the process that writes a value appends a decision record for an edited value and is not refused. What the records are evidence of, and where a second custodian would sit |
 | [Semantic Dedup](docs/semantic-dedup.md) | Neural embedding-based deduplication |
 | [Normalization](docs/normalization.md) | Text normalization options |
 | [Normalization Fixture](docs/normalization-fixture.md) | Table of inputs with expected dedup keys and stored bytes, and a script that checks it row by row |

@@ -115,6 +115,19 @@ decision records, and are skipped without them):
 python python/examples/second_write_test.py
 ```
 
+### forged_receipt_test.py
+
+A test of who can write a decision record (see [docs/forged-receipt-test.md](../../docs/forged-receipt-test.md)):
+- Writes a value with its record, edits the value with the same store handle, then tries to cover the edit
+- Prints each exact call with the record or the error it returned, naming the call that refused
+- Repeats the append from a second process, and with write permission on the store directory removed
+- The forged record is appended without refusal: one credential reaches both write paths
+
+Run (from the repository root; needs the bindings built from this repository, `cd python && pip install .`):
+```bash
+python python/examples/forged_receipt_test.py
+```
+
 ## Creating Your Own Examples
 
 The Python bindings provide a simple, Pythonic interface:
