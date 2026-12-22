@@ -53,6 +53,9 @@ Two consequences for reading the witnessed fields:
   (the host clock can step) and it is not the caller's clock. A caller that has its own completion stamp should keep
   it as a separate declared field rather than read `committed_at_us` as the same event.
 
+Nor does the store keep the caller of `PutWithDecision` apart from the caller of `Put`: whoever can write a value can
+write a record for it. [forged-receipt-test.md](forged-receipt-test.md) is a run of exactly that, with its output.
+
 If who or what minted a record matters, declare it with the write. The metadata overload of `PutWithDecision`
 (see [candidates.md](candidates.md#value-metadata)) commits a small string map in the same transaction as the
 value and the record:
