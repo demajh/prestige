@@ -100,6 +100,25 @@ python python/examples/normalization_fixture.py
 python python/examples/normalization_fixture.py --table-only   # table self-consistency, no library needed
 ```
 
+### rule_recovery.py
+
+Verifies an old decision record after the normalization rule has changed
+(see [docs/rule-recovery.md](../../docs/rule-recovery.md)):
+- A second implementation of the `kNone`, `kWhitespace` and `kASCII` rules, checked against
+  `examples/normalization_vectors.tsv`
+- A write under `kASCII` with the rule declared in the decision's `note`, and every field the record holds
+- The digest recomputed outside the store from the stored bytes and compared with `output_digest`
+- The same directory reopened under `kNone`, and the rule of each old record recovered by trying every candidate
+
+Needs the bindings built from this repository (`cd python && pip install .`): the 0.2.0 wheel on PyPI has no
+decision records. `--stage rule` needs no library.
+
+Run (from the repository root):
+```bash
+python python/examples/rule_recovery.py
+python python/examples/rule_recovery.py --stage rule   # the rule against the vectors, no library needed
+```
+
 ### second_write_test.py
 
 A check for agent memory that starts after the first write (see [docs/second-write-test.md](../../docs/second-write-test.md)):

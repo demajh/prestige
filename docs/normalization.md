@@ -83,6 +83,10 @@ Two things are versioned, and they move independently:
   change: if the rule changes so that a vector no longer holds, that vector is retired and the new behaviour gets a
   new id.
 
+Neither version is written into the store or into a decision record: a record keeps the digest the rule produced and
+nothing that names the rule. [rule-recovery.md](rule-recovery.md) covers verifying an old record after the rule or the
+mode has changed.
+
 The machine-readable copy is [`examples/normalization_vectors.tsv`](../examples/normalization_vectors.tsv):
 tab-separated `id`, `mode`, `input_hex`, `expected_hex`, `note`, with `-` for zero bytes. The table shows the same
 bytes, spaced for reading.

@@ -19,6 +19,11 @@ The record carries commitments, not bodies:
 [Who stamps what, field by field](#who-stamps-what-field-by-field) gives the same split for every field, with what the
 store checks before it accepts each one, and extends it to value metadata and outcome records.
 
+No field names the normalization rule behind `output_digest`: the record keeps neither the rule's text, nor a version
+label, nor a hash of it, and the store directory does not keep the mode it was opened with.
+[rule-recovery.md](rule-recovery.md) says how a reader verifying an old record recovers the rule, and what a caller
+should declare at write time so that they can.
+
 ## Why commitments and not bodies
 
 A missing body is detectable: the digest is in the record, the store has no object for it, and a reader can say
