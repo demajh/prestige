@@ -2,7 +2,8 @@
 
 A decision record ties one write to the reason it happened. It is committed in the **same RocksDB transaction**
 as the value it describes, so a reader can never find a value without the record that explains it, nor a record
-whose content commitment never happened.
+whose content commitment never happened. [interrupt-test.md](interrupt-test.md) is a program that kills a process
+inside the put and checks that sentence on the reopened store.
 
 The record carries commitments, not bodies:
 
