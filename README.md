@@ -184,6 +184,7 @@ welcome.
 | [Second-Write Test](docs/second-write-test.md) | A runnable check for agent memory: correction, contradiction and owner override, with named sources and the state expected after the second write |
 | [Semantic Dedup](docs/semantic-dedup.md) | Neural embedding-based deduplication |
 | [Normalization](docs/normalization.md) | Text normalization options |
+| [Rule Recovery](docs/rule-recovery.md) | What a decision record keeps of the normalization rule (a digest, no rule text, label or hash) and how to verify an old record after the rule changed |
 | [Normalization Fixture](docs/normalization-fixture.md) | Table of inputs with expected dedup keys and stored bytes, and a script that checks it row by row |
 | [Observability](docs/observability.md) | Metrics and tracing |
 
