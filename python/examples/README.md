@@ -90,6 +90,9 @@ Runs `examples/normalization_fixture.tsv` against the library and prints pass/fa
 - Which rows share a key, including the precomposed and combining e-acute that do not
 - The bytes `get()` returns after the rows are written in table order
 - The raw byte span of every code point, each checked on its own
+- Each row's `rule_version` against the rule that is running: a row passes when `raw_sha256` and `rule_version` are
+  both equal, and the control row `C1`, the same bytes under another rule version, must fail with
+  `same bytes, different rule`
 
 Needs the bindings built from this repository (`cd python && pip install .`): the 0.2.0 wheel on PyPI has no
 `Store.digest`. `--table-only` needs no library.
@@ -98,6 +101,7 @@ Run (from the repository root):
 ```bash
 python python/examples/normalization_fixture.py
 python python/examples/normalization_fixture.py --table-only   # table self-consistency, no library needed
+python python/examples/normalization_fixture.py --records run.tsv   # also write one comparison record per row
 ```
 
 ### second_write_test.py
