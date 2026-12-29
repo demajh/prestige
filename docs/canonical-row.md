@@ -6,7 +6,8 @@ keys for the same record. This page fixes one small encoder, runs one row throug
 value, so that a stranger can test their encoder stage by stage before any hash built on it is trusted.
 
 The encoder is a convention of this example. It is defined in `python/examples/canonical_row.py`, which needs only
-the Python standard library; nothing in the store enforces it. Every value below is also in
+the Python standard library; nothing in the store enforces it ([encoding-mismatch-test.md](encoding-mismatch-test.md)
+hands the store rows that break a declared encoding and records that it accepts them). Every value below is also in
 `examples/canonical_row_vectors.json`, where each field's value is a type and a string, so reading the vectors does
 not need a number parser.
 

@@ -1,0 +1,380 @@
+{
+  "fixture_version": 1,
+  "encoder": "example-row-json/1",
+  "precondition": {
+    "question": "Does the row schema have a field that declares the encoding of the row's bytes?",
+    "answer": "no",
+    "store_level": "Options.normalization_mode is one setting for the whole store. It changes the bytes the dedup key is computed over and says nothing about the form of any row.",
+    "per_write": "put(key, value, decision=None, metadata=None). decision and metadata are declared by the caller; the store checks their shape and keeps them verbatim.",
+    "consequence": "A store-layer test of an encoding tag the store reads cannot be written. What can be written is the test below: the declaration travels in value metadata, the one per-write slot there is."
+  },
+  "declared_outcomes": {
+    "refused": "Every wrong member is refused and every conforming member is stored: the store enforces the declared encoding, and the documentation may say so.",
+    "accepted": "Every member, wrong or conforming, is stored and read back byte for byte with its declaration kept verbatim: the declaration is a convention, and the wrong members stay in the fixture as labelled negative controls with their bytes, byte count and read time.",
+    "mixed": "Anything else (some wrong members refused, a conforming member refused, bytes or declaration altered on the way back). Neither sentence above may be written; the rows are the finding."
+  },
+  "pairs": [
+    {
+      "name": "base64url-tag-over-standard-base64",
+      "field": "proof",
+      "declaration": {
+        "encoder": "example-row-json/1",
+        "encoding.proof": "base64url-nopad"
+      },
+      "members": [
+        {
+          "role": "conforming",
+          "label": "bytes agree with the declaration",
+          "agrees_with_declaration": true,
+          "line_utf8": "{\"agent\":\"probe-3\",\"attempt_id\":\"att-0041\",\"credits\":1800,\"leaf_index\":12,\"note\":\"leaf index read from the proof response\",\"outcome_of\":\"att-0040\",\"proof\":\"----__8-AQ\",\"seq\":41,\"skew_ms\":250,\"state\":\"finished\"}",
+          "line_hex": "7b226167656e74223a2270726f62652d33222c22617474656d70745f6964223a226174742d30303431222c2263726564697473223a313830302c226c6561665f696e646578223a31322c226e6f7465223a226c65616620696e64657820726561642066726f6d207468652070726f6f6620726573706f6e7365222c226f7574636f6d655f6f66223a226174742d30303430222c2270726f6f66223a222d2d2d2d5f5f382d4151222c22736571223a34312c22736b65775f6d73223a3235302c227374617465223a2266696e6973686564227d",
+          "byte_count": 210,
+          "line_sha256": "b83339e979a1a8728801c364edbfed6dc081b7339b19a67ebe61b6b6114212da",
+          "field_span": [
+            155,
+            167
+          ],
+          "field_hex": "222d2d2d2d5f5f382d415122",
+          "field_byte_count": 12
+        },
+        {
+          "role": "negative-control",
+          "label": "WRONG ON PURPOSE: standard base64 (RFC 4648 section 4, padded) under a base64url tag",
+          "agrees_with_declaration": false,
+          "line_utf8": "{\"agent\":\"probe-3\",\"attempt_id\":\"att-0041\",\"credits\":1800,\"leaf_index\":12,\"note\":\"leaf index read from the proof response\",\"outcome_of\":\"att-0040\",\"proof\":\"++++//8+AQ==\",\"seq\":41,\"skew_ms\":250,\"state\":\"finished\"}",
+          "line_hex": "7b226167656e74223a2270726f62652d33222c22617474656d70745f6964223a226174742d30303431222c2263726564697473223a313830302c226c6561665f696e646578223a31322c226e6f7465223a226c65616620696e64657820726561642066726f6d207468652070726f6f6620726573706f6e7365222c226f7574636f6d655f6f66223a226174742d30303430222c2270726f6f66223a222b2b2b2b2f2f382b41513d3d222c22736571223a34312c22736b65775f6d73223a3235302c227374617465223a2266696e6973686564227d",
+          "byte_count": 212,
+          "line_sha256": "ffe2703689e6d7bc73cbd8bd69fbdac293e9cc1a4ecfe8fbdd34b8ab176e7424",
+          "field_span": [
+            155,
+            169
+          ],
+          "field_hex": "222b2b2b2b2f2f382b41513d3d22",
+          "field_byte_count": 14
+        }
+      ]
+    },
+    {
+      "name": "nfd-under-nfc-tag",
+      "field": "note",
+      "declaration": {
+        "encoder": "example-row-json/1",
+        "text_form": "NFC"
+      },
+      "members": [
+        {
+          "role": "conforming",
+          "label": "bytes agree with the declaration",
+          "agrees_with_declaration": true,
+          "line_utf8": "{\"agent\":\"probe-3\",\"attempt_id\":\"att-0041\",\"credits\":1800,\"leaf_index\":12,\"note\":\"caf\u00e9 r\u00e9sum\u00e9\",\"outcome_of\":\"att-0040\",\"seq\":41,\"skew_ms\":250,\"state\":\"finished\"}",
+          "line_hex": "7b226167656e74223a2270726f62652d33222c22617474656d70745f6964223a226174742d30303431222c2263726564697473223a313830302c226c6561665f696e646578223a31322c226e6f7465223a22636166c3a92072c3a973756dc3a9222c226f7574636f6d655f6f66223a226174742d30303430222c22736571223a34312c22736b65775f6d73223a3235302c227374617465223a2266696e6973686564227d",
+          "byte_count": 164,
+          "line_sha256": "b76e52bafca91683b2b7aa39b53224498b3320877b662bb75b9e2a3c2a9751c7",
+          "field_span": [
+            81,
+            97
+          ],
+          "field_hex": "22636166c3a92072c3a973756dc3a922",
+          "field_byte_count": 16
+        },
+        {
+          "role": "negative-control",
+          "label": "WRONG ON PURPOSE: NFD text (e + U+0301) under an NFC tag",
+          "agrees_with_declaration": false,
+          "line_utf8": "{\"agent\":\"probe-3\",\"attempt_id\":\"att-0041\",\"credits\":1800,\"leaf_index\":12,\"note\":\"cafe\u0301 re\u0301sume\u0301\",\"outcome_of\":\"att-0040\",\"seq\":41,\"skew_ms\":250,\"state\":\"finished\"}",
+          "line_hex": "7b226167656e74223a2270726f62652d33222c22617474656d70745f6964223a226174742d30303431222c2263726564697473223a313830302c226c6561665f696e646578223a31322c226e6f7465223a2263616665cc81207265cc8173756d65cc81222c226f7574636f6d655f6f66223a226174742d30303430222c22736571223a34312c22736b65775f6d73223a3235302c227374617465223a2266696e6973686564227d",
+          "byte_count": 167,
+          "line_sha256": "8c01c661b2b19ac9f63df74e0a0c87ebd49898707bdfa028bd8d21eef34cae90",
+          "field_span": [
+            81,
+            100
+          ],
+          "field_hex": "2263616665cc81207265cc8173756d65cc8122",
+          "field_byte_count": 19
+        }
+      ]
+    }
+  ],
+  "blind_spot": {
+    "payload_hex": "001083",
+    "base64url_nopad": "ABCD",
+    "standard_base64": "ABCD",
+    "note": "The two encodings of this payload are the same bytes, so a wrong tag over it cannot be detected from the bytes by any store. The first pair is detectable only because its payload needs '+', '/' and '='."
+  },
+  "recorded_run": {
+    "prestige_version": "0.2.0",
+    "python": "3.14.6",
+    "platform": "darwin",
+    "outcome": "accepted",
+    "refusal_control_refused": true,
+    "read_time_note": "read_at is this host's UTC clock just before the read; read_us is one get() against a fresh local store, a single sample and not a benchmark.",
+    "rows": [
+      {
+        "pair": "base64url-tag-over-standard-base64",
+        "role": "conforming",
+        "normalization_mode": "NONE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 34.4,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 210,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "b83339e979a1a8728801c364edbfed6dc081b7339b19a67ebe61b6b6114212da",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "base64url-tag-over-standard-base64",
+        "role": "negative-control",
+        "normalization_mode": "NONE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 12.6,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 212,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "ffe2703689e6d7bc73cbd8bd69fbdac293e9cc1a4ecfe8fbdd34b8ab176e7424",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "nfd-under-nfc-tag",
+        "role": "conforming",
+        "normalization_mode": "NONE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 9.9,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 164,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "b76e52bafca91683b2b7aa39b53224498b3320877b662bb75b9e2a3c2a9751c7",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "nfd-under-nfc-tag",
+        "role": "negative-control",
+        "normalization_mode": "NONE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 8.5,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 167,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "8c01c661b2b19ac9f63df74e0a0c87ebd49898707bdfa028bd8d21eef34cae90",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "base64url-tag-over-standard-base64",
+        "role": "conforming",
+        "normalization_mode": "WHITESPACE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 21.7,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 210,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "b83339e979a1a8728801c364edbfed6dc081b7339b19a67ebe61b6b6114212da",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "base64url-tag-over-standard-base64",
+        "role": "negative-control",
+        "normalization_mode": "WHITESPACE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 11.4,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 212,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "ffe2703689e6d7bc73cbd8bd69fbdac293e9cc1a4ecfe8fbdd34b8ab176e7424",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "nfd-under-nfc-tag",
+        "role": "conforming",
+        "normalization_mode": "WHITESPACE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 11.0,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 164,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "b76e52bafca91683b2b7aa39b53224498b3320877b662bb75b9e2a3c2a9751c7",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "nfd-under-nfc-tag",
+        "role": "negative-control",
+        "normalization_mode": "WHITESPACE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 9.6,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 167,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "8c01c661b2b19ac9f63df74e0a0c87ebd49898707bdfa028bd8d21eef34cae90",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "base64url-tag-over-standard-base64",
+        "role": "conforming",
+        "normalization_mode": "ASCII",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 18.2,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 210,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "2da0900583842dce5ccb7bdac53b494dc62d615aef78d953050e348db2b08812",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "base64url-tag-over-standard-base64",
+        "role": "negative-control",
+        "normalization_mode": "ASCII",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 11.5,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 212,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "932e450f41f279359b7867daad6ea3c8c6fe45c46097a0937b6d074598f70fc9",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "nfd-under-nfc-tag",
+        "role": "conforming",
+        "normalization_mode": "ASCII",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 10.1,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 164,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "b76e52bafca91683b2b7aa39b53224498b3320877b662bb75b9e2a3c2a9751c7",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "nfd-under-nfc-tag",
+        "role": "negative-control",
+        "normalization_mode": "ASCII",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 9.1,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 167,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "8c01c661b2b19ac9f63df74e0a0c87ebd49898707bdfa028bd8d21eef34cae90",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "base64url-tag-over-standard-base64",
+        "role": "conforming",
+        "normalization_mode": "UNICODE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 18.3,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 210,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "2da0900583842dce5ccb7bdac53b494dc62d615aef78d953050e348db2b08812",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "base64url-tag-over-standard-base64",
+        "role": "negative-control",
+        "normalization_mode": "UNICODE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 10.5,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 212,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "932e450f41f279359b7867daad6ea3c8c6fe45c46097a0937b6d074598f70fc9",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "nfd-under-nfc-tag",
+        "role": "conforming",
+        "normalization_mode": "UNICODE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 10.3,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 164,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "b76e52bafca91683b2b7aa39b53224498b3320877b662bb75b9e2a3c2a9751c7",
+        "members_share_dedup_key": false
+      },
+      {
+        "pair": "nfd-under-nfc-tag",
+        "role": "negative-control",
+        "normalization_mode": "UNICODE",
+        "put": "accepted",
+        "error": null,
+        "read_at": "2026-12-29T00:35:17Z",
+        "read_us": 8.9,
+        "stored": true,
+        "bytes_returned_unchanged": true,
+        "byte_count_read": 167,
+        "declaration_returned_verbatim": true,
+        "dedup_key": "8c01c661b2b19ac9f63df74e0a0c87ebd49898707bdfa028bd8d21eef34cae90",
+        "members_share_dedup_key": false
+      }
+    ],
+    "refusal_control": [
+      {
+        "normalization_mode": "NONE",
+        "put": "refused",
+        "error": "InvalidArgumentError: Invalid argument: metadata keys must not be empty",
+        "stored": false
+      },
+      {
+        "normalization_mode": "WHITESPACE",
+        "put": "refused",
+        "error": "InvalidArgumentError: Invalid argument: metadata keys must not be empty",
+        "stored": false
+      },
+      {
+        "normalization_mode": "ASCII",
+        "put": "refused",
+        "error": "InvalidArgumentError: Invalid argument: metadata keys must not be empty",
+        "stored": false
+      },
+      {
+        "normalization_mode": "UNICODE",
+        "put": "refused",
+        "error": "InvalidArgumentError: Invalid argument: metadata keys must not be empty",
+        "stored": false
+      }
+    ]
+  }
+}
