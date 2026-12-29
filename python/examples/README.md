@@ -82,6 +82,22 @@ python python/examples/canonical_row.py
 python python/examples/canonical_row.py --check
 ```
 
+### encoding_mismatch_test.py
+
+A negative test for the canonical row (see [docs/encoding-mismatch-test.md](../../docs/encoding-mismatch-test.md)):
+- Two pairs of rows that declare an encoding in value metadata: base64url over standard base64 bytes, NFC over NFD bytes
+- Both outcomes (refused, accepted) written down before the run, and a refusal control on the same call path
+- Writes each row under every `NormalizationMode`, reads it back, and reports bytes, byte count and read time
+- `--table-only` checks the rows in `examples/encoding_mismatch_fixture.json` with the standard library alone
+
+Needs the bindings built from this repository (`cd python && pip install .`) for the run.
+
+Run (from the repository root):
+```bash
+python python/examples/encoding_mismatch_test.py
+python python/examples/encoding_mismatch_test.py --table-only
+```
+
 ### normalization_fixture.py
 
 Runs `examples/normalization_fixture.tsv` against the library and prints pass/fail per row

@@ -181,6 +181,7 @@ welcome.
 | [Candidates and Outcomes](docs/candidates.md) | Ranked candidates with metadata; outcome records and per-family false-accept reports |
 | [Outcomes Demo](docs/outcomes-demo.md) | Worked example: per-family false-accept rates and suggested thresholds from a synthetic workload |
 | [Canonical Row](docs/canonical-row.md) | Worked example: one record as canonical bytes, its SHA-256, per-field span digests, edge rows and wrong-encoder controls to test an encoder against |
+| [Encoding Mismatch Test](docs/encoding-mismatch-test.md) | Negative test: rows whose declared encoding and bytes disagree (base64url tag over standard base64, NFD under an NFC tag), both outcomes declared before the run, and the recorded result |
 | [Second-Write Test](docs/second-write-test.md) | A runnable check for agent memory: correction, contradiction and owner override, with named sources and the state expected after the second write |
 | [Semantic Dedup](docs/semantic-dedup.md) | Neural embedding-based deduplication |
 | [Normalization](docs/normalization.md) | Text normalization options |
