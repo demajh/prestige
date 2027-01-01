@@ -115,6 +115,24 @@ decision records, and are skipped without them):
 python python/examples/second_write_test.py
 ```
 
+### verify_outcome_link.py
+
+Checks the link from an outcome record to the decision record it names
+(see [docs/provenance.md](../../docs/provenance.md#the-link-from-an-outcome-to-a-decision)):
+- The verdict and the `decision_id` on an outcome are both declared by the caller; the store checks neither
+- Five checks per outcome from the two records alone: the decision exists, the outcome came first, the decision's
+  note lists the outcome, the candidate was a declared input, a rejected candidate is not what was written
+- A built-in scenario with one link of each kind: sound, attached late, naming a write that never happened
+- `--store PATH` runs the checks over your own store; `--family ID` and `--json` narrow and reshape the output
+
+Needs the bindings built from this repository (`cd python && pip install .`): the 0.2.0 wheel on PyPI has no
+decision records.
+
+Run (from the repository root):
+```bash
+python python/examples/verify_outcome_link.py
+```
+
 ## Creating Your Own Examples
 
 The Python bindings provide a simple, Pythonic interface:

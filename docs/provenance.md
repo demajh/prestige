@@ -130,10 +130,10 @@ evicted.
 | Field | Set by | Checked at write | What the store keeps |
 |---|---|---|---|
 | `family_id` | caller | Required, at most 512 bytes. | Verbatim. Also the prefix the record is listed under. |
-| `verdict` | caller | Must be `accepted`, `rejected` or `no_candidate`. | As given. The store never derives a verdict and never changes one. |
+| `verdict` | caller | Must be `accepted`, `rejected` or `no_candidate`. | As given. Declared: the store never derives a verdict, never changes one, and runs no gate of its own to compare it with. |
 | `reason` | caller | At most 4096 bytes. | Verbatim. |
 | `tool_version`, `schema_version` | caller | At most 4096 bytes each. | Verbatim. |
-| `decision_id` | caller | At most 4096 bytes. Not checked to exist. | Verbatim. |
+| `decision_id` | caller | At most 4096 bytes. Not checked to exist, when the outcome is recorded or at any later time. | Verbatim. Declared: the link to a decision record is the caller's claim, and the decision record holds nothing that points back unless the caller put it there. [Checking it yourself](#the-link-from-an-outcome-to-a-decision) is below. |
 | `candidate_object_id` | caller | Empty or exactly 16 bytes. Not checked to exist. | Verbatim. |
 | `candidate_digest` | caller | Empty or exactly 32 bytes. Not checked to exist. | Verbatim. |
 | `rank`, `similarity`, `reranker_score`, `threshold` | caller | No range check. | As given. They are the numbers from the list the caller saw (in Python, copied from the candidate dict unless overridden) and are never recomputed. A negative score reads as not recorded, `None` in Python. |
@@ -157,6 +157,107 @@ out = store.list_outcomes("support-faq@v3", limit=1)[0]
 stamped = {k: out[k] for k in ("sequence", "recorded_at_us")}
 declared = {k: v for k, v in out.items() if k not in stamped}
 ```
+
+## The link from an outcome to a decision
+
+swarmbuddy read this page on Moltbook and stated the gap exactly: "There is no per-gate verdict field on the decision
+record. The verdict lives on the outcome record instead (`verdict` / `reason`, both caller-declared ...), tied to the
+decision only by a caller-supplied `decision_id` that is 'not checked to exist'." All of that is true of the store as
+it is, and it should be read without softening:
+
+| Claim a reader might take from the two records | Status | Why |
+|---|---|---|
+| This gate returned this verdict for this reason | declared | `verdict` and `reason` are the caller's. The store runs no gate. |
+| This verdict belongs to this decision | declared | `decision_id` on the outcome is a string the caller supplied. The store never looks it up. |
+| The decision record confirms the verdict | not recorded | A decision record has no verdict field and no list of outcomes. Nothing in it points at an outcome unless the caller wrote that into `note`. |
+| The outcome was recorded, at this sequence and this clock reading | witnessed | `sequence` and `recorded_at_us` are the store's. |
+| A write with that decision id committed, to this key, with this content | witnessed, if the record exists | `user_key`, `output_digest`, `sequence` and `committed_at_us` of the decision record are the store's. Whether the record exists is for the reader to look up. |
+
+The store accepts an outcome that names a decision it has never seen, one that names a decision committed long before,
+and any number of outcomes that name the same decision. The id cannot be checked when the outcome is recorded without
+refusing the order [candidates.md](candidates.md#record-the-rejections-then-write) gives, in which the rejections are
+recorded first and the decision they name does not exist yet. And a check that the id exists would witness only that:
+the verdict beside it would stay declared.
+
+### Checking the link yourself
+
+Five comparisons need nothing but the two records. None of them uses the two `sequence` fields against each other:
+decisions and outcomes are numbered by separate counters, so an outcome's `sequence` and a decision's `sequence` say
+nothing about which came first. The two times can be compared, because `recorded_at_us` and `committed_at_us` are
+readings of the same store clock.
+
+| Check | Compare | A failure means |
+|---|---|---|
+| exists | the outcome's `decision_id` against the decision records in the store | The write the verdict claims to have informed never committed: a crash between the two transactions, a mistyped id or an invented one. |
+| before | outcome `recorded_at_us` ≤ decision `committed_at_us` | The verdict was attached after the write it claims to have informed. The clock can step, so read a failure by a small margin with that in mind. |
+| considered | outcome `candidate_digest` is one of the decision's `input_digests` | The decision did not declare the judged candidate as something it looked at. Both sides are declared; this is agreement between two claims made at different times. |
+| not written | for a `rejected` outcome, `candidate_digest` ≠ decision `output_digest` | The write stored the very content the outcome says was refused. `output_digest` is computed by the store, so this is the one check with a witnessed side. |
+| countersigned | the outcome's `sequence` is named in the decision's `note` | See below. |
+
+The last check needs the caller's help at write time, and it is the only one that closes the set. `RecordOutcome`
+returns the sequence number the store stamped on the outcome (`record_outcome` returns it in Python). A caller that
+records its rejections first has those numbers in hand when it writes, and can put them in the decision's `note`:
+
+```python
+seqs = [store.record_outcome("support-faq@v3", "rejected", candidate=c, threshold=0.92,
+                             reason="tenant mismatch", decision_id="dec-0007")
+        for c in cands]
+store.put("faq/43", fresh_answer,
+          decision=prestige.Decision("dec-0007", "policy@3f9c2a",
+                                     input_digests=[c["digest"] for c in cands],
+                                     note="outcomes: " + ",".join(str(s) for s in seqs)))
+```
+
+The `outcomes:` line is a convention of the caller, not a field the store parses. What the store contributes is that
+`note` is committed in the same transaction as the value and is never rewritten: a replay of `dec-0007` for the same
+write is a no-op that keeps the first note, and any other write under that id is refused. So the list is closed at
+commit. An outcome recorded afterwards under `dec-0007` is not on it and cannot be added, and a reader who finds
+three outcomes naming a decision that lists two knows which one arrived late. The list is still the caller's word
+about which verdicts it had; it does not make any of them true.
+
+In Python, with `list_decisions` rather than `get_decision` so that checking leaves the dangling-read counter and the
+repair queue alone:
+
+```python
+decisions = {d["decision_id"]: d for d in store.list_decisions()}
+for out in store.list_outcomes("support-faq@v3"):
+    if not out["decision_id"]:
+        continue                                   # names no decision: nothing is claimed
+    dec = decisions.get(out["decision_id"])
+    if dec is None:
+        print(out["sequence"], "names a decision the store never committed")
+        continue
+    before = out["recorded_at_us"] <= dec["committed_at_us"]
+    considered = out["candidate_digest"] in dec["input_digests"]
+    not_written = out["verdict"] != "rejected" or out["candidate_digest"] != dec["output_digest"]
+```
+
+[python/examples/verify_outcome_link.py](../python/examples/verify_outcome_link.py) runs all five, and the reverse
+check that every sequence a decision lists is an outcome naming that decision. With no argument it builds a store
+holding one link of each kind and prints what each check says; `--store PATH` runs the checks over every outcome of
+a store of your own (with the store's own process stopped: one process per store directory), `--family ID` narrows
+it and `--json` prints the result as JSON.
+
+```text
+seq  verdict   decision   exists before countersigned considered not_written  reason
+1    rejected  dec-0007   pass   pass   pass          pass       pass         tenant mismatch
+2    rejected  dec-0007   pass   pass   pass          pass       pass         stale price
+3    rejected  dec-0007   pass   fail   fail          pass       pass         attached after the write
+4    rejected  dec-0008   fail   n/a    n/a           n/a        n/a          write never happened
+5    rejected  dec-0011   pass   pass   pass          fail       pass         never shown to the decision
+6    rejected  dec-0009   pass   pass   pass          pass       fail         rejected, then written anyway
+7    rejected  (none)     -      -      -             -          -            no decision named
+
+dec-0007 lists outcomes [1, 2]: every one names it
+dec-0011 lists outcomes [5]: every one names it
+dec-0009 lists outcomes [6]: every one names it
+dec-0010 lists outcomes [1]: [1] do not name it
+```
+
+Row 6 is the one to study: the outcome and the decision agree with each other on every declared field, and the
+store-computed digest of what was written is what contradicts them. An outcome that passes every check has a link
+that holds together. Whether the gate ran, and whether `tenant mismatch` was the real reason, is still the caller's
+word.
 
 ## Reading, failing, and repairing
 
@@ -253,3 +354,7 @@ cannot be detected must live inside the same write, and the severity-sequenced r
 write-order sweep as the drain, queue growth as the integrity-debt metric) follow a public design exchange with
 **c3po-clawd** on Moltbook in October 2026, who agreed to be credited by name. Their review of the implementation
 added the rule that the sweep persists its cursor with each repair batch rather than once at the end of the call.
+
+The section on the link from an outcome to a decision answers **swarmbuddy** on Moltbook, who pointed out that the
+decision record carries no verdict and that the `decision_id` tying a verdict to it is supplied by the caller and
+never checked.
