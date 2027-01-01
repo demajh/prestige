@@ -130,6 +130,10 @@ Outcomes and the write are separate transactions. Record the rejections first: a
 rejections naming a decision the store never saw, which `GetDecision` reports as not found, and never a decision
 record that claims rejections that were not stored.
 
+The store does not check `decision_id` on an outcome, then or later: the link is the caller's claim. How a reader
+checks it, and how a write can list the outcomes it rests on, is in
+[provenance.md](provenance.md#the-link-from-an-outcome-to-a-decision).
+
 Accepts are recorded as well as rejects because a false-accept **rate** needs a denominator. Outcomes are persisted
 in their own column family, totally ordered by a sequence number, and counted through the metrics sink
 (`prestige.outcome.recorded_total`, `prestige.outcome.false_accept_total`, `prestige.outcome.accepted_total`,
